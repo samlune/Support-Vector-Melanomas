@@ -1,0 +1,13 @@
+qrsh -q w -pe omp 1 -l h_vmem=32G,h_rt=2:00:00
+
+source ~/venvs/ds340/bin/activate
+
+cd /projectnb/ds340/students/samlune/DS340_FinalProj
+
+python src/explore --config configs/config_small.yaml 2>&1 | tee outputs_final_small/run.log
+
+python src/summarize_outputs.py --outdir outputs_final_small
+
+
+
+

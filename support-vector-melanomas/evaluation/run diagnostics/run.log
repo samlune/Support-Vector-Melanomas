@@ -1,0 +1,158 @@
+[2025-12-08 22:28:06] [info] with parameters:
+ max hits per chromosome: 250000
+ hg19 sweep stride: 25
+ intended |pos|/|neg| ratio: 2.0
+ exclusion zone around positives: 500 bp
+ proportion of positives to build exclusion zone: 1.2
+ writing outputs to /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small
+
+[2025-12-08 22:28:06] [info] beginning pipeline
+[2025-12-08 22:28:12] [info] retrieving g1, g2, hg19
+[2025-12-08 22:28:13] [info] coerced bed types; g1 dropped 0, g2 dropped 0
+[2025-12-08 22:28:16] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/g1_bad_types.csv.gz
+[2025-12-08 22:28:16] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/g2_bad_types.csv.gz
+[warn] g1: dropping non-canonical chroms: ['chrM', 'chrY']
+[warn] g2: dropping non-canonical chroms: ['chrM', 'chrY']
+[2025-12-08 22:28:16] [info] filtered to valid chroms; g1 drop 743, g2 drop 693
+[2025-12-08 22:28:19] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/g1_noncanonical.csv.gz
+[2025-12-08 22:28:19] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/g2_noncanonical.csv.gz
+[2025-12-08 22:28:19] [info] got hg19 ok
+[2025-12-08 22:28:22] [info] all data in
+[2025-12-08 22:28:22] [info] getting genome summaries
+.bed summary
+rows: 149257
+columns: ['chrom', 'start', 'end', 'name']
+Expected chromosomes: chr1, chr2, chr3, chr4, chr5, chr6, chr7, chr8, chr9, chr10, chr11, chr12, chr13, chr14, chr15, chr16, chr17, chr18, chr19, chr20, chr21, chr22, chrX
+Chromosomes in df: 23
+starts: min=13230 max=249229774
+ends: min=13240 max=249229784
+interval lengths: [(10, 149257)]
+% reads of length 10bp: 100.00%
+end of summary
+
+.bed summary
+rows: 149307
+columns: ['chrom', 'start', 'end', 'name']
+Expected chromosomes: chr1, chr2, chr3, chr4, chr5, chr6, chr7, chr8, chr9, chr10, chr11, chr12, chr13, chr14, chr15, chr16, chr17, chr18, chr19, chr20, chr21, chr22, chrX
+Chromosomes in df: 23
+starts: min=15206 max=249221330
+ends: min=15216 max=249221340
+interval lengths: [(10, 149307)]
+% reads of length 10bp: 100.00%
+end of summary
+
+[2025-12-08 22:28:22] [info] beginning frame corrections and pooling
+[2025-12-08 22:28:28] [info] no correction to g1
+[2025-12-08 22:28:31] [info] no correction to g2
+Good center dimers under hg19 order:
+Total: 500; pass: 500/500 (100.0%)
+Good center dimers under hg19 order:
+Total: 500; pass: 500/500 (100.0%)
+[2025-12-08 22:28:34] [info] g1, g2 pooled ok
+[2025-12-08 22:28:38] [info] deduplicated g ok; 115 duplicates dropped
+[2025-12-08 22:28:41] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/genome_deduplication_audit.csv.gz
+[2025-12-08 22:28:41] [info] got full genome
+[2025-12-08 22:28:41] [info] began master positives build
+[2025-12-08 22:29:00] [info] initial pos table built ok
+[2025-12-08 22:29:03] [info] bad pos rows dropped ok (0)
+[2025-12-08 22:29:06] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/pos_bad.csv.gz
+[2025-12-08 22:29:06] [info] pos target label added ok
+[2025-12-08 22:29:09] [info] pos masked ok
+[2025-12-08 22:29:12] [info] finished master pos build
+[2025-12-08 22:29:12] [info] began master negatives build
+[2025-12-08 22:29:18] [info] building local negatives
+[2025-12-08 22:29:18] [info] [local_neg] starting build_local_negatives: 298,448 positives, window=500, k=10, negs_per_pos=3
+[2025-12-08 22:29:19] [info] [local_neg] chrom=chr1: 24,523 positives
+[2025-12-08 22:29:22] [info] [local_neg] chrom=chr1: generated 73,564 new negatives (running total=73,564)
+[2025-12-08 22:29:23] [info] [local_neg] chrom=chr10: 13,938 positives
+[2025-12-08 22:29:25] [info] [local_neg] chrom=chr10: generated 41,813 new negatives (running total=115,377)
+[2025-12-08 22:29:25] [info] [local_neg] chrom=chr11: 14,051 positives
+[2025-12-08 22:29:27] [info] [local_neg] chrom=chr11: generated 42,153 new negatives (running total=157,530)
+[2025-12-08 22:29:28] [info] [local_neg] chrom=chr12: 14,206 positives
+[2025-12-08 22:29:30] [info] [local_neg] chrom=chr12: generated 42,618 new negatives (running total=200,148)
+[2025-12-08 22:29:30] [info] [local_neg] chrom=chr13: 10,712 positives
+[2025-12-08 22:29:32] [info] [local_neg] chrom=chr13: generated 32,136 new negatives (running total=232,284)
+[2025-12-08 22:29:32] [info] [local_neg] chrom=chr14: 9,374 positives
+[2025-12-08 22:29:33] [info] [local_neg] chrom=chr14: generated 28,122 new negatives (running total=260,406)
+[2025-12-08 22:29:34] [info] [local_neg] chrom=chr15: 8,667 positives
+[2025-12-08 22:29:35] [info] [local_neg] chrom=chr15: generated 26,001 new negatives (running total=286,407)
+[2025-12-08 22:29:35] [info] [local_neg] chrom=chr16: 7,487 positives
+[2025-12-08 22:29:36] [info] [local_neg] processed 100,000/298,448 positives (33.5%), total negatives so far=299,993
+[2025-12-08 22:29:36] [info] [local_neg] chrom=chr16: generated 22,460 new negatives (running total=308,867)
+[2025-12-08 22:29:36] [info] [local_neg] chrom=chr17: 7,593 positives
+[2025-12-08 22:29:37] [info] [local_neg] chrom=chr17: generated 22,778 new negatives (running total=331,645)
+[2025-12-08 22:29:38] [info] [local_neg] chrom=chr18: 8,083 positives
+[2025-12-08 22:29:39] [info] [local_neg] chrom=chr18: generated 24,249 new negatives (running total=355,894)
+[2025-12-08 22:29:39] [info] [local_neg] chrom=chr19: 4,590 positives
+[2025-12-08 22:29:40] [info] [local_neg] chrom=chr19: generated 13,770 new negatives (running total=369,664)
+[2025-12-08 22:29:41] [info] [local_neg] chrom=chr2: 26,685 positives
+[2025-12-08 22:29:44] [info] [local_neg] chrom=chr2: generated 80,055 new negatives (running total=449,719)
+[2025-12-08 22:29:44] [info] [local_neg] chrom=chr20: 5,827 positives
+[2025-12-08 22:29:45] [info] [local_neg] chrom=chr20: generated 17,481 new negatives (running total=467,200)
+[2025-12-08 22:29:45] [info] [local_neg] chrom=chr21: 3,603 positives
+[2025-12-08 22:29:46] [info] [local_neg] chrom=chr21: generated 10,809 new negatives (running total=478,009)
+[2025-12-08 22:29:46] [info] [local_neg] chrom=chr22: 2,911 positives
+[2025-12-08 22:29:46] [info] [local_neg] chrom=chr22: generated 8,733 new negatives (running total=486,742)
+[2025-12-08 22:29:47] [info] [local_neg] chrom=chr3: 22,158 positives
+[2025-12-08 22:29:50] [info] [local_neg] chrom=chr3: generated 66,473 new negatives (running total=553,215)
+[2025-12-08 22:29:51] [info] [local_neg] chrom=chr4: 21,637 positives
+[2025-12-08 22:29:53] [info] [local_neg] processed 200,000/298,448 positives (67.0%), total negatives so far=599,991
+[2025-12-08 22:29:54] [info] [local_neg] chrom=chr4: generated 64,911 new negatives (running total=618,126)
+[2025-12-08 22:29:54] [info] [local_neg] chrom=chr5: 19,820 positives
+[2025-12-08 22:29:57] [info] [local_neg] chrom=chr5: generated 59,458 new negatives (running total=677,584)
+[2025-12-08 22:29:58] [info] [local_neg] chrom=chr6: 19,035 positives
+[2025-12-08 22:30:00] [info] [local_neg] chrom=chr6: generated 57,104 new negatives (running total=734,688)
+[2025-12-08 22:30:01] [info] [local_neg] chrom=chr7: 16,742 positives
+[2025-12-08 22:30:03] [info] [local_neg] chrom=chr7: generated 50,225 new negatives (running total=784,913)
+[2025-12-08 22:30:04] [info] [local_neg] chrom=chr8: 15,772 positives
+[2025-12-08 22:30:06] [info] [local_neg] chrom=chr8: generated 47,316 new negatives (running total=832,229)
+[2025-12-08 22:30:06] [info] [local_neg] chrom=chr9: 12,302 positives
+[2025-12-08 22:30:08] [info] [local_neg] chrom=chr9: generated 36,905 new negatives (running total=869,134)
+[2025-12-08 22:30:08] [info] [local_neg] chrom=chrX: 8,732 positives
+[2025-12-08 22:30:10] [info] [local_neg] chrom=chrX: generated 26,196 new negatives (running total=895,330)
+[2025-12-08 22:30:11] [info] [local_neg] finished build_local_negatives: 895,330 negatives total
+[2025-12-08 22:30:11] [info] built 895,330 local negatives
+[2025-12-08 22:37:06] [info] removed 1157 pos/neg coord overlaps
+[2025-12-08 22:37:09] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/local_neg_pos_overlaps.csv.gz
+[2025-12-08 22:37:10] [info] removed 329077 paradox negatives
+[2025-12-08 22:37:17] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/local_neg_paradoxes.csv.gz
+[2025-12-08 22:37:17] [info] finished master neg build (LOCAL NEGATIVES)
+[2025-12-08 22:37:17] [info] enriching datasets
+[2025-12-08 22:37:23] [info] pos columns: ['center_genome', 'center_std', 'chrom', 'class', 'end', 'seq_genome', 'seq_std', 'source_id', 'start']
+[2025-12-08 22:37:23] [info] neg columns: ['center_genome', 'center_std', 'chrom', 'class', 'direction', 'drop_reason', 'end', 'keep', 'seq_genome', 'seq_std', 'source_id', 'start']
+[2025-12-08 22:37:23] [info] neg shape: (565096, 12)
+46895 duplicates
+68157 duplicates
+[2025-12-08 22:37:24] [info] paradox cleaned again
+[2025-12-08 22:37:28] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/pos_kmer_duplicates.csv.gz
+[2025-12-08 22:37:29] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/neg_kmer_duplicates.csv.gz
+[2025-12-08 22:37:29] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/pos_seq_std_duplicates.csv.gz
+[2025-12-08 22:37:29] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/neg_seq_std_duplicates.csv.gz
+[2025-12-08 22:37:29] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/paradox_negatives_by_seq_std.csv.gz
+[2025-12-08 22:37:29] [info] writing audit table
+[2025-12-08 22:37:38] [info] wrote audit master to /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/audit_master.csv.gz
+[2025-12-08 22:37:38] [info] T/V/T splitting
+
+## SPLIT COUNTS (pre-downsample)
+- train      pos=44,588  neg=68,922  total=113,510
+- validation pos=2,884  neg=4,483  total=7,367
+- test       pos=2,971  neg=4,587  total=7,558
+[2025-12-08 22:37:45] [info] downsampling
+
+## SPLIT COUNTS (post-downsample)
+- train      pos=44,588  neg=22,294  total=66,882
+- validation pos=2,884  neg=1,442  total=4,326
+- test       pos=2,971  neg=1,486  total=4,457
+[2025-12-08 22:37:51] [info] building heuristic/agnostic outputs
+[2025-12-08 22:37:57] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/heuristic_train.csv
+[2025-12-08 22:37:57] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/heuristic_validation.csv
+[2025-12-08 22:37:57] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/heuristic_test.csv
+[2025-12-08 22:37:57] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/agnostic_train.csv
+[2025-12-08 22:37:57] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/agnostic_validation.csv
+[2025-12-08 22:37:57] [info] wrote /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small/agnostic_test.csv
+[2025-12-08 22:37:57] [info] run complete. outputs written.
+[2025-12-08 22:37:57] [info] good write to /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small
+[2025-12-08 22:37:57] [info] good run
+[2025-12-08 22:38:00] [info] run complete. outputs in /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small
+[2025-12-08 22:38:00] [info] to summarize outputs, run:
+python3 src/summarize_outputs.py --outdir /projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small

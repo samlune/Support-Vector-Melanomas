@@ -1,0 +1,66 @@
+Config and cluster reference guide
+ -guide to controlling pipeline behavior w/YAML
+ -guide to adapting it to HPC environments
+
+Basic YAML structure
+ -each run driven by a .yaml file w/4 sections:
+   -paths: i/o locs
+   -params: numerical & algorithmic params
+   -flags: run mode preferences
+   -resources: cluster resources
+
+ name            | description                | req'd | default | example or default              | dtype
+ *paths*---------|----------------------------|-------|---------|---------------------------------|---------
+ bed_a           | NHF1 A .bed file           | Y     | N       | Data/NHF1_CPD_10J_0h_A.bed      | str
+ bed_b           | NHF1 B .bed file           | Y     | N       | Data/NHF1_CPD_10J_0h_B.bed      | str
+ fasta           | Reference genome           | Y     | N       | Data/hg19.fa                    | str
+ outdir          | Output directory           | Y     | N       | <Project root>/outputs_final    | str
+ audit_path      | audit path                 | N     | Y       | outdir                          | str
+
+ *params*--------|----------------------------|-------|---------|--------------------------------|---------
+ split_mode      | T/V/T assignment mode      | Y     | Y       | "bins"                          | "bins" or "chrom"
+ split_<set>     | proportion of T/V/T        | Y     | N       | 0.8, 0.1, 0.1                   | float
+ bin_mb          | size of hashing bins       | Y     | Y       | 5                               | float
+ pos_col         | pos. col for binning       | Y     | N       | "start"                         | str in genome.columns
+ stride          | step size for fa sweep     | Y     | Y       | 1                               | int
+ neg_pad         | dist excluded around +     | Y     | N       | 100                             | int
+ pos_mask_frac   | frac of + for mask         | Y     | N       | 0.05                            | float
+ ratio           | desired +:- ratio          | Y     | Y       | 1.0                             | float
+ max_per_chrom   | cap on -/chromosome        | Y     | N       | 300000                          | int
+ dedup_radius_bp | merge rad for dup reads    | Y     | N       | 0 = exact only                  | int
+ random_state    | RNG seed                   | Y     | Y       | 63                              | int
+ negs_per_pos    | # local - per + (local gen)| Y     | Y       | 1–5 typical; 3 used in final    | int
+
+ *flags*---------|----------------------------|-------|---------|---------------------------------|---------
+ gzip            | compress outputs as .gz    | Y     | Y       | False                           | bool
+ verbose         | extra logs printed         | Y     | Y       | True                            | bool
+ quiet           | suppress info lines        | Y     | Y       | False                           | bool
+
+ *resources*-----|---------[record only]-------|-------|---------|--------------------------------|---------
+ h_vmem          | req'd mem per core         | N     | N       | "100G"                          | str ending in "G"
+ h_rt            | wall time                  | N     | N       | "6:00:00"                       | HH:MM:SS str
+ omp_slots       | threads per job            | N     | N       | 1                               | int
+
+Tuning tips:
+ Goal               | adjustments               | ranges
+ -------------------|---------------------------|--------------------------
+ Faster runs        | + stride, - max_per_chrom | stride ≥ 50, cap ≤ 50000
+ Better balance     | adjust ratio              | 0.5 - 1.0
+ Better - filter    | + neg_pad                 | 200 - 1000bp
+ Reduce dupes       | + dedup_radius_bp         | 5 - 20bp
+ Deterministic runs | fix random_state          | any int
+ More local negs    | + negs_per_pos            | 1 - 5 (increases runtime & size)
+
+
+
+Example SCC submission:
+  qrsh -q w -pe omp 1 -l h_vmem=100G,h_rt=6:00:00
+  source ~/venvs/ds340/bin/activate
+  python src/pipeline_scc_final.py --config configs/config_full.yaml \
+    2>&1 | tee outputs_final_full/run.log
+
+
+Output artifacts:
+ Pipeline writes:
+ -config_resolved.yaml | exact params used
+ -run_info.txt | environment, pip freeze, command, timestamped

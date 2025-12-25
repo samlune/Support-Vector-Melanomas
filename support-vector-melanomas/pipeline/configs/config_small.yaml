@@ -1,0 +1,35 @@
+# configs/config_small.yaml
+paths:
+  bed_a: "Data/NHF1_CPD_10J_0h_A.sampled.bed"
+  bed_b: "Data/NHF1_CPD_10J_0h_B.sampled.bed"
+  fasta: "/projectnb/ds340/students/samlune/DS340_FinalProj/Data/hg19.fa"
+  outdir: "/projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small"
+
+params:
+
+  split_mode: "bins"
+  split_train: 0.88
+  split_val: 0.06
+  split_test: 0.06
+
+  bin_mb: 5
+  pos_col: "start"
+
+  stride: 25
+  neg_pad: 500
+  pos_mask_frac: 1.2
+  ratio: 2.0
+  max_per_chrom: 250000
+  random_state: 63
+  dedup_radius_bp: 0
+  negs_per_pos: 3
+
+flags:
+  gzip: true
+  verbose: true
+  quiet: false
+
+resources:
+  h_vmem: "80G"
+  h_rt: "4:00:00"
+  omp_slots: 1

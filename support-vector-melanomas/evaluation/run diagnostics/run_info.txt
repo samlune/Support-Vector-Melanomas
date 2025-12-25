@@ -1,0 +1,63 @@
+
+
+# RESOLVED CONFIG (JSON)
+{
+  "paths": {
+    "bed_a": "Data/NHF1_CPD_10J_0h_A.sample150k.bed",
+    "bed_b": "Data/NHF1_CPD_10J_0h_B.sample150k.bed",
+    "fasta": "/projectnb/ds340/students/samlune/DS340_FinalProj/Data/hg19.fa",
+    "outdir": "/projectnb/ds340/students/samlune/DS340_FinalProj/outputs_final_small",
+    "audit_path": null
+  },
+  "params": {
+    "stride": 25,
+    "neg_pad": 500,
+    "pos_mask_frac": 1.2,
+    "ratio": 2.0,
+    "max_per_chrom": 250000,
+    "random_state": 63,
+    "split_mode": "bins",
+    "split_train": 0.88,
+    "split_val": 0.06,
+    "split_test": 0.06,
+    "bin_mb": 5,
+    "pos_col": "start",
+    "dedup_radius_bp": 0,
+    "negs_per_pos": 3
+  },
+  "flags": {
+    "gzip": true,
+    "verbose": true,
+    "quiet": false
+  },
+  "resources": {
+    "h_vmem": "80G",
+    "h_rt": "4:00:00",
+    "omp_slots": 1
+  }
+}
+
+## SPLIT POLICY
+{
+  "split_mode": "bins",
+  "split_train": 0.88,
+  "split_val": 0.06,
+  "split_test": 0.06,
+  "bin_mb": 5.0,
+  "pos_col": "start",
+  "random_state": 63
+}
+coerce_bed_types: g1_drop=0, g2_drop=0
+filter_to_valid_chroms: g1_drop=743, g2_drop=693
+dedup_by_coords: radius=0, dropped=115
+keep_only_good: dropped=0
+
+## SPLIT COUNTS (pre-downsample)
+- train      pos=44,588  neg=68,922  total=113,510
+- validation pos=2,884  neg=4,483  total=7,367
+- test       pos=2,971  neg=4,587  total=7,558
+
+## SPLIT COUNTS (post-downsample)
+- train      pos=44,588  neg=22,294  total=66,882
+- validation pos=2,884  neg=1,442  total=4,326
+- test       pos=2,971  neg=1,486  total=4,457

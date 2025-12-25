@@ -1,0 +1,499 @@
+Functions:
+
+_find_project_root
+ -args: (none)
+ -does: walks up from script loc until it finds Data/, then returns that dir as proj root
+ -outputs: str
+ -users: module init, global DIR_BASE
+ -family: none (under 1.2 | Paths)
+
+load_bed
+ -args: (path: str | Path)
+ -does: read .bed as TSV w/cols [chrom,start,end,name] to df
+ -outputs: pd.DataFrame
+ -users: main()
+ -family: 1.4 inputs
+
+load_fasta
+ -args: (path: str | Path)
+ -outputs: pyfaidx Fasta
+ -does: opens FASTA w/pyfaidx in raw uppercase
+ -users: main()
+ -family: 1.4 inputs
+
+log
+ -args: (msg: str, level: str = 'info')
+ -does: timestamped log line (msg) to stdout
+ -outputs: None (print)
+ -users: cosmopolitan 
+ -family: 1.5 miscellaneous helpers
+
+ok
+ -args: (msg: str, t: int = 3)
+ -does: log and short sleep for checkpoint visibility
+ -outputs: None (wraps log)
+ -users: main()
+ -family: 1.5 miscellaneous helpers
+
+section_pause
+ -args: (msg: str, t: int = 6)
+ -does: like ok, longer pause to separate pipeline sections in logs.
+ -outputs: None (wraps log)
+ -users: main()
+ -family: 1.5 miscellaneous helpers
+
+summarize
+ -args: (df: pd.DataFrame)
+ -does: sanity check on load_bed output: row counts, interval lengths, dupes, bad coords, min/max
+ -outputs: None (prints)
+ -users: main()
+ -family: 2 QC
+
+correct_frame_offset
+ -args: (bed_df: pd.DataFrame, fa: Fasta, sample: int=SAMPLE)
+ -does: samples reads, check center dimer idx to detect off-by-one error, applies +/- 1 shift to coords if sufficient evidence of an OBO
+ -outputs: (df_corrected: pd.DataFrame, audit_df: pd.DataFrame, rates: dict, offset: int={-1, 0, 1})
+ -users: main()
+ -family: 2 QC
+
+validate_by_centers
+ -args: (df: pd.DataFrame, fa: Fasta)
+ -does: verifies most centers are YY or RR when read from hg19; warns if below 95%
+ -outputs: None (prints)
+ -users: main
+ -family: 2 QC
+
+_get_seq_from_fasta
+ -args: (fa: Fasta, chrom: str, start: int, end:int)
+ -does: extracts uppercase string literal from FASTA corresponding to start:end coordinates stored in .bed
+ -outputs: (seq: str)
+ -users: feature_tables_from_bed
+ -family: 3 internal helpers
+
+_has_poison_chars
+ -args: (read: str)
+ -does: returns True if there is a char besides A/T/G/C/N in a read, protects downstream from invalid chars
+ -outputs: bool
+ -users: _standardize_lesion_index
+ -family: 3.2 internal helpers § read verification
+
+_is_ambiguous_ATGCN
+ -args: (read: str)
+ -does: returns True if there is an N in a read (symbol for ambiguous read)
+ -outputs: bool
+ -users: _standardize_lesion_index
+ -family: 3.2 internal helpers § read verification
+
+_is_ valid_length
+ -args: (read: str)
+ -does: returns True if read is of length 10 (technically of length K)
+ -outputs: bool
+ -users: _standardize_lesion_index
+ -family: 3.2 internal helpers § read verification
+
+
+_reverse_complement
+ -args: (read: str)
+ -does: reverse complements the read using the global map
+ -outputs: (read_rc: str)
+ -users: _standardize_lesion_index
+ -family: 3 internal helpers
+
+_detect_center_and_direction
+ -args: (read: str)
+ -does: inspects read[4:6] to determine strand orientation and center dimer validity
+ -outputs: (center: str | None, direction: str | None)
+ -users: _standardize_lesion_index
+ -family: 3 internal helpers
+
+_standardize_and_lesion_index
+ -args: (read: str)
+ -does: validate read length/charset/ambiguity, determine orientation, sequence-standardize, get centers, label read for keeping or dropping, and why
+ -outputs: (seq_std: str|None, read_upper: str, center_std: str|None, center_orig: str|None, strand: str={'+','-'}|None, keep: bool, reason: str)
+ -users: feature_table_from_bed
+ -family: 3 internal helpers
+
+_deduplicate_by_coords
+ -args: (df: pd.DataFrame, radius_bp: int={RADIUS_BP, default 0})
+ -does: drop df rows that are positional duplicates or near-duplicates (determined by radius_bp) per [chrom, start, end]; returns correction, audit, and count
+ -outputs: (kept_df: pd.DataFrame, audit_df: pd.DataFrame, dropped_n: int)
+ -users: main()
+ -family: 3.6 internal helpers § dedup
+
+_deduplicate_by_kmer
+ -args: (df: pd.DataFrame)
+ -does: drops duplicate seq_std reads to avoid paradoxical stands
+ -outputs: (kept_df: pd.DataFrame, dup_df: pd.DataFrame, dropped_n: int)
+ -users: main(), clean_negatives
+ -family: 3.6 internal helpers § dedup
+
+dedup_by_seq_std
+ -args: (df: pd.DataFrame, who: str)
+ -does: same as _deduplicate_by_kmer, but with audit tagging
+ -outputs: (kept_df: pd.DataFrame, dup_df: pd.DataFrame, dropped_n: int)
+ -users: main()
+ -family: 3.6 internal helpers § dedup
+
+_add_class(df, label
+ -args: (df: pd.DataFrame, label: int)
+ -does: adds a target feature col for classification
+ -outputs: pd.DataFrame
+ -users: main(), build_negatives
+ -family: 3 internal helpers
+
+remove_paradox_negatives_by_seq_std
+ -args: (neg_df: pd.DataFrame, pos_df: pd.DataFrame)
+ -does: removes negs whose seq_std also in pos
+ -outputs: (kept_df: pd.DataFrame, audit_df: pd.DataFrame, dropped_n: int)
+ -users: main()
+ -family: 3 internal helpers
+
+feature_table_from_bed
+ -args: (bed_df: pd.DataFrame, fa: Fasta, source_id: str)
+ -does: builds full table w/genome, std seq fields
+ -outputs: pd.DataFrame
+ -users: main()
+ -family: 4 output building
+
+_encode_yy_subtype
+ -args: (df: pd.DataFrame, col_center: str (default = "center_std"), drop_tt: bool (default = False))
+ -does: one-hot encode TT/TC/CT/CC dimers, optionally drops TT to avoid collinearity
+ -outputs: pd.DataFrame
+ -users: enrich
+ -family: 4.2 output building § heuristics
+
+fiveprime_pyr
+ -args: (seq: str)
+ -does: returns True if 3rd base is C or T
+ -outputs: bool
+ -users: add_heuristics
+ -family: 4.2 output building § heuristics
+
+threeprime_g
+ -args: (seq: str)
+ -does: returns True if 6th base is G
+ -outputs: bool
+ -users: add heuristics
+ -family: 4.2 output building § heuristics
+
+gc_frac_10
+ -args: (seq: str)
+ -does: calculates GC fraction across the seq
+ -outputs: float
+ -users: add_heuristics
+ -family: 4.2 output building § heuristics
+
+add_heuristic
+ -args: (df: pd.DataFrame, seq_col: str (default = "seq_std"))
+ -does: adds fiveprime_pyr, threeprime_g, gc_frac_10 columns
+ -outputs: pd.DataFrame
+ -users: enrich
+ -family: 4.2 output building § heuristics
+
+enrich
+ -args: (df: pd.DataFrame)
+ -does: applies _encode_yy_subtype and add_heuristics
+ -outputs: pd.DataFrame
+ -users: main(), _ensure_enriched
+ -family: 4.2 output building § heuristics
+
+_coerce_bed_types
+ -args: (df: pd.DataFrame)
+ -does: enforce chrom as str, coords as int64, audits bad dtypes
+ -outputs: (kept_df: pd.DataFrame, audit_df: pd.DataFrame, dropped_n: int)
+ -users: main()
+ -family: 5 build pos
+
+filter_to_valid_chroms
+ -args: (df: pd.DataFrame, valid: list[str], name: str)
+ -does: drops unwanted chromosomes, returns audit
+ -outputs: (kept_df: pd.DataFrame, audit_df: pd.DataFrame, dropped_n: int)
+ -users: main()
+ -family: 5 build pos
+
+pool
+ -args: (*dfs: pd.DataFrame)
+ -does: concats dataframes by row
+ -outputs: pd.DataFrame
+ -users: main()
+ -family: 5 build pos
+
+_keep_only_good
+ -args: (df: pd.DataFrame)
+ -does: keeps rows w/keep=True and audits
+ -outputs:(kept_df: pd.DataFrame, audit_df: pd.DataFrame, dropped_n: int)
+ -users: main()
+ -family: 5 build pos
+
+_chrom_len
+ -args: (fa: Fasta, chrom: str)
+ -does: returns chrom len from FASTA
+ -outputs: int
+ -users: build_blocked_regions
+ -family: 6 build neg
+
+_expand_and_merge_intervals
+ -args: (df: pd.DataFrame, pad: int, chrom_len: int)
+ -does: pads and merges overlapping intervals for masking
+ -outputs: (ndarray[n,2])
+ -users: build_blocked_regions
+ -family: 6 build neg
+
+build_blocked_regions
+ -args: (pos_df: pd.DataFrame, fa: Fasta, pad: int)
+ -does: builds a dict of merged exclusion regions per chromosome
+ -outputs: outputs: (dict[str: ndarray])
+ -users: build_negatives
+ -family: 6 build neg
+
+sweep_hg19_yy
+ -args: (fa: Fasta, chroms: list[str], k: int (default = K), stride: int (default = STRIDE), max_per_chrom: int | None (default = MAX_PER_CHROM), blocked: dict|None)
+ -does: scans hg19 at stride for unblocked YY 10-mers
+ -outputs: pd.DataFrame
+ -users: build_negatives
+ -family: 6 build neg
+
+remove_pos_neg_dupes
+ -args: (candidates: pd.DataFrame, positives: pd.DataFrame)
+ -does: dropsnegs overlapping any positive coordinate
+ -outputs: (filtered_df: pd.DataFrame, audit_df: pd.DataFrame, dropped_n: int)
+ -users: build_negatives, main()
+ -family: 6 build neg
+
+clean_negatives
+ -args: (neg_cands: pd.DataFrame)
+ -does: filters keep==True and dedupes by kmer
+ -outputs: (clean_df: pd.DataFrame, paradox_df: pd.DataFrame, dropped_n: int)
+ -users: build_negatives
+ -family: 6 build neg
+
+build_negatives
+ -args: (fa: Fasta, pos_df: pd.DataFrame, chroms: list[str], k: int (default = K), stride: int (default = STRIDE), max_per_chrom: int | None (default = MAX_PER_CHROM), pad: int (default = NEG_PAD))
+ -does: full neg dataset build (block -> sweep -> dedup -> label)
+ -outputs: (neg_df: pd.DataFrame, overlaps_df: overlaps_n: int, paradox_df: pd.DataFrame, paradox_n: int)
+ -users: main()
+ -family: 6 build neg
+
+negative_exlusion_filter
+ -args: (neg_df: pd.DataFrame, pos_df: pd.DataFrame, excl: int (default = KILOBASE))
+ -does: drops negs within the exclusion filter (excl bp of nearest positive start)
+ -outputs: (kept_df: pd.DataFrame, audit_df: pd.DataFrame, dropped_n: int)
+ -users: main()
+ -family: 7 data prep
+
+downsample_to_ratio
+ -args: (pos_df: pd.DataFrame, neg_df: pd.DataFrame, ratio_pos_to_neg: float (default = RATIO))
+ -does: takes random sample of larger class to desired pos:neg ratio
+ -outputs: (pos_df: pd.DataFrame, neg_df: pd.DataFrame)
+ -users: main()
+ -family: 7 data prep
+
+assign_to_set
+ -args: (df: pd.DataFrame, scheme: dict: {str: list[str]}, col: str (default = "set_assignment")
+ -does: assigns each chrom to a split per mapping scheme
+ -outputs: pd.DataFrame
+ -users: split_train_val_test, main(), build_audit_master
+ -family: 8 partition
+
+split_dfs
+ -args: (df: pd.DataFrame, col: str)
+ -does: splits df by col into dict of subsets
+ -outputs: (dict[str:pd.DataFrame])
+ -users: split_train_val_test
+ -family: 8 partition
+
+split_train_val_test
+ -args: (df: pd.DataFrame, scheme: dict (default = SPLIT_SCHEME))
+ -does: wrapper to get T/V/T when using chrom mode
+ -outputs: (train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFrame)
+ -users: main()
+ -family: 8 partition
+
+_hash01
+ -args: (s: str, seed: int)
+ -does: hashes string and seed to stable float in [0,1)
+ -outputs: float
+ -users: grouped_split_df, attach_assignment
+ -family: 8.2 partition § hash method
+
+assign_bin_key
+ -args: (chrom: str (default = CHROM_COL), pos: int, bin_mb: int (default = BIN_MB)) 
+ -does: converts position to Mb-bin key 
+ -outputs: str
+ -users: grouped_split_df, attach_assignment
+ -family: 8.2 partition § hash method
+
+bucket_from_hash
+ -args: (r: float, train_p: float, val_p: float)
+ -does: maps hash value to {train/val/test}
+ -outputs: str
+ -users: grouped_split_df, attach_assignment
+ -family: 8.2 partition § hash method
+
+grouped_split_df
+ -args: (df: pd.DataFrame, chrom_col: str (default = CHROM_COL), pos_col: str (default = POS_COL), bin_mb: int (default = BIN_MB), train_p: float (default = TRAIN_P), val_p: float (default = VAL_P), seed: int (default = RANDOM_STATE)
+ -does: hashes Mb-bins, sorts hashes, assigns leakproof split labels
+ -outputs: (train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFrame)
+ -users: main()
+ -family: 8.2 partition § hash method
+
+_audit_order
+ -args: (df: pd.DataFrame)
+ -does: returns desired audit col order
+ -outputs: (list[str])
+ -users: _reorder_for_audit
+ -family: 9 auditing
+
+_ensure_enriched
+ -args: (df: pd.DataFrame)
+ -does: enriches df if yy or heuristics are missing
+ -outputs: pd.DataFrame
+ -users: build_audit_master
+ -family: 9 auditing
+
+_reorder_for_audit
+ -args: (df: pd.DataFrame)
+ -does: reorders cols into audit order
+ -outputs: (pd.DataFrame)
+ -users: build_audit_master
+ -family: 9 auditing
+
+build_audit_master
+ -args: (pos_df: pd.DataFrame, neg_df: pd.DataFrame, scheme: dict, add_source: bool)
+ -does: concats enriched +/-, tags source, reorders
+ -outputs: pd.DataFrame
+ -users: main()
+ -family: 9 auditing
+
+strip_to_heuristic_space
+ -args: (df: pd.DataFrame)
+ -does: keep only yy_*, fiveprime_pyr, threeprime_g, gc_frac_10, class and coerce dtypes
+ -outputs: (pd.DataFrame)
+ -users: main()
+ -family: 10 final preprocessing
+
+strip_to_agnostic_space
+ -args: (df: pd.DataFrame)
+ -does: keep only seq_std, class
+ -outputs: pd.DataFrame
+ -users: main()
+ -family: 10 final preprocessing
+
+concat_and_shuffle
+ -args: (pos_df: pd.DataFrame, neg_df: pd.DataFrame, random_state: int (default = RANDOM_STATE), order: list[str]|None)
+ -does: column-aligns, concats, shuffles rows
+ -outputs: pd.DataFrame
+ -users: main()
+ -family: 10 final preprocessing
+
+save_csvs
+ -args: (dfs: dict[str:pd.DataFrame], outdir: str|Path (default = OUTDIR), gzip: bool (default=True))
+ -does: what it says on the tin
+ -outputs: None
+ -users: main(), _save_audits
+ -family: 11 output funcs
+
+describe_output
+ -args: (df: pd.DataFrame, name: str)
+ -does: prints shape, cols, class counts, chrom diversity for quick sanity checks
+ -outputs: None
+ -users: optional in main()
+ -family: 11 outputs funcs
+
+quick_counts
+ -args: (tag: str, df: pd.DataFrame)
+ -does: logs total rows and +/- counts
+ -outputs: None
+ -users: main()
+ -family: 11 output funcs
+
+attach_assignment
+ -args: (df: pd.DataFrame, c_col: str (default = CHROM_COL), p_col: str (default = POS_COL), bin_md_size: int (default = BIN_MD), tr_p: float (default = TRAIN_P), val_p: float (default = VAL_P)
+ -does: generates bin key per row, hashes, assigns split label
+ -outputs: pd.DataFrame
+ -users: main()
+ -family: 11 output funcs
+
+_runinfo_path
+ -args: (outdir: str|Path (default = OUTDIR))
+ -does: builds a path for run_info.txt
+ -outputs: Path
+ -users: _append_runinfo
+ -family: 11 output funcs
+
+_append_runinfo
+ -args: (outdir: str|Path (default = OUTDIR), text: str)
+ -does: appends text to run_info.txt
+ -outputs: None
+ -users: main()
+ -family: 11 output funcs
+
+_split_counts_block
+ -args: (title: str, splits: dict[str:(pd.DataFrame,pd.DataFrame)])
+ -does: formats counts for run log
+ -outputs: str
+ -users: main()
+ -family: 11 output funcs
+
+_save_audits
+ -args: (outdir: str|Path (default = OUTDIR), gzip: bool (default = GZIP), **named_dfs)
+ -does: save optional audit tables via save_csvs, zipped for brevity
+ -outputs: None
+ -users: main()
+ -family: 11 output funcs
+
+parse_args
+ -args: ()
+ -does: defines CLI interface and flags
+ -outputs: argparse.Namespace
+ -users: main()
+ -family: 12 main
+
+load_yaml_config
+ -args: (path: str|None)
+ -does: load YAML if good path
+ -outputs: (dict)
+ -users: resolve_config
+ -family: 12.2 main § configs
+
+coalesce
+ -args: (*vals)
+ -does: returns first non-None value
+ -outputs: Any
+ -users: resolve_config
+ -family: 12.2 main § configs
+
+resolve_config
+ -args: (cli: Namespace)
+ -does: merges CLI and YAML configs, verifies paths
+ -outputs: (dict[str:dict])
+ -users: main()
+ -family: 12.2 main § configs
+
+set_thread_env_from_slots
+ -args:()
+ -does: reads NSLOTS or OMP, sets BLAS
+ -outputs: None
+ -users: main()
+ -family: 12.2 main § configs
+
+write_resolved_config
+ -args: (outdir: str, cfg: dict)
+ -does: persists resolved YAML and JSON
+ -outputs: None
+ -users: main()
+ -family: 12.2 main § configs
+
+seed_all
+ -args: (random_state: int (default = RANDOM_STATE))
+ -does: seeds NumPy and random globally
+ -outputs: None
+ -users: main()
+ -family: 12 main
+
+main
+ -args: ()
+ -does: full pipeline
+ -outputs: terminal logs, CSV outputs, audit files
+ -users: main
+ -family: 12 main

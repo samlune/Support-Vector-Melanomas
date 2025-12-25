@@ -1,0 +1,17 @@
+support-vector-melanomas/
+├── README.md
+├── paper/
+│   └── Support_Vector_Melanomas.pdf
+├── pipeline/
+│   ├── configs/
+│   ├── src/
+│   ├── cli_args_final_run_small.txt
+│   ├── function_appendix.txt
+│   └── README.md
+├── modeling/
+│   ├── notebooks/
+│   └── plots/
+├── evaluation/
+│   ├── audits/
+│   └── run_diagnostics/
+└── figures/
